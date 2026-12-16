@@ -12,7 +12,7 @@ rsun-skill/
     ├── README.md          # 该技能的详细说明（简介/安装/使用/贡献）
     ├── SKILL.md           # 技能执行流程与口径（AI 加载用）
     ├── PROJECT_MEMORY.md  # 技能级项目记忆（背景/约定/决策/变更日志）
-    ├── references/        # 参考资料（字段口径、别名映射等）
+    ├── references/        # 参考资料（字段口径、门店清单规则等）
     └── scripts/           # 可执行脚本
 ```
 
@@ -20,7 +20,8 @@ rsun-skill/
 
 | 技能 | 目录 | 简介 |
 |---|---|---|
-| 商业收入及回款预测 | `商业收入及回款预测/` | 按基准日与门店从观远 BI 拉取租赁合同及应收明细，生成收入/回款预测的中间临时表 |
+| 商业收入及回款预测 | `income-collection-forecast/` | 按基准日与门店从观远 BI 拉取租赁合同及应收明细，生成收入/回款预测中间临时表并汇总为自包含 HTML 报告（最终交付物） |
+| guancli-setup | `guancli-setup/` | 安装/更新观远 CLI 套件（guanskill 集合包），并把认证统一配置为 PAT |
 
 详细说明见各技能目录下的 `README.md` 与 `SKILL.md`。
 

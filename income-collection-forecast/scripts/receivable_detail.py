@@ -11,7 +11,7 @@
         --output-merged <输出目录>/执行+未执行合同清单_<基准日>.xlsx \
         [--snapshot-time "..."]
 输入:
-- --active / --future: 在执行/未执行合同清单 JSON（guancli ds preview -f json，
+- --active / --future: 在执行/未执行合同清单 JSON（取数导出的行记录数组，
   与 merge_contracts.py 同源同口径；future 的 起租日<到期日 过滤在本脚本内部应用）。
 - --receivable: 应收明细 JSON 的 glob（按合同号 IN 分批取自
   ADS-租费分析-合同全周期应收明细 ud1f309f6e04d4285b7364c4），
@@ -313,8 +313,8 @@ def build(active_path, future_path, receivable_glob, base_date_str, store,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--active", required=True, help="在执行合同 JSON（guancli ds preview -f json）")
-    ap.add_argument("--future", required=True, help="未执行合同 JSON（guancli ds preview -f json）")
+    ap.add_argument("--active", required=True, help="在执行合同 JSON（取数导出的行记录数组）")
+    ap.add_argument("--future", required=True, help="未执行合同 JSON（取数导出的行记录数组）")
     ap.add_argument("--receivable", required=True,
                     help="应收明细分批 JSON 的 glob（如 '/tmp/receivable_batches_日期/*.json'）")
     ap.add_argument("--base-date", required=True, help="基准日 YYYY-MM-DD")

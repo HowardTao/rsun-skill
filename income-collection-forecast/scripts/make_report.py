@@ -3,14 +3,14 @@
 
 用法:
     # 在执行合同临时表（起租日 ≤ 基准日 ≤ 到期日）
-    python make_report.py --mode active --input <guancli导出的JSON> --base-date <基准日YYYY-MM-DD> \
+    python make_report.py --mode active --input <取数导出的JSON> --base-date <基准日YYYY-MM-DD> \
         --store <门店全称> --output <输出.xlsx> [--snapshot-time "..."]
 
     # 未执行合同临时表（起租日 > 基准日，收入/回款预测输入）
-    python make_report.py --mode future --input <guancli导出的JSON> --base-date <基准日YYYY-MM-DD> \
+    python make_report.py --mode future --input <取数导出的JSON> --base-date <基准日YYYY-MM-DD> \
         --store <门店全称> --output <输出.xlsx> [--snapshot-time "..."]
 
-输入 JSON 为 `guancli ds preview k3a8a2772ee4143d694a2ecd --filter ... -f json` 的输出
+输入 JSON 为 MCP `execute_sql_query` 导出的行记录数组
 （行记录数组，一行一合同）。
 两模式输出规格一致：单 sheet 纯明细临时表，输出列统一 28 列（OUTPUT_COLS）：
 16 基础列（含区域、楼栋）+ 6 费用列（数据集现成字段）+ 6 计算列（日单价，元/㎡/天，
@@ -18,8 +18,10 @@
 计租面积或日期缺失/无效、天数为非正数时留空），
 无汇总页；作为后续收入/回款预测的中间基表，最终输出表另行提供。
 口径:
-- 在执行(active) = 起租日 <= 基准日 <= 到期日(日期窗口判定),含正铺+多经;合同状态仅展示。
+- 在执行(active) = 起租日 <= 基准日 <= 到期日(日期窗口判定);合同状态仅展示。
 - 未执行(future) = 起租日 > 基准日 且 起租日 < 到期日(已签约尚未起租);合同状态仅展示。
+- 铺位类型口径由取数层决定(三选一: 全部/正铺/多经,默认正铺,2026-12-08 同步超级应用调整);
+  --pos-note 仅用于摘要标注,默认「正铺」,选全部时传「正铺+多经」。
 - --store 仅用于摘要打印,不参与数据写入;输出列的「门店名称」取自数据。
   两者不一致时由 check_store() 打印警告(不中断),供调用方发现传错门店。
 """
@@ -154,12 +156,12 @@ def build(input_path, base_date_str, store, output, snapshot_time, pos_note, mod
     with open(input_path, encoding="utf-8") as f:
         data = json.load(f)
     if not isinstance(data, list):
-        sys.exit("输入 JSON 不是行记录数组，请确认是 guancli ds preview -f json 的输出")
+        sys.exit("输入 JSON 不是行记录数组，请确认是取数导出的行记录数组")
 
     meta = MODE_META[mode]
     calc_unit_prices(data)
 
-    # 模式 B 附加口径：只保留 起租日 < 到期日 的记录（guancli filter 不支持字段间比较，本地过滤）
+    # 模式 B 附加口径：只保留 起租日 < 到期日 的记录（字段间比较在本地处理，本地过滤）
     dropped = []
     if mode == "future":
         kept = []
@@ -208,12 +210,12 @@ def build(input_path, base_date_str, store, output, snapshot_time, pos_note, mod
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", required=True, help="guancli ds preview -f json 输出文件")
+    ap.add_argument("--input", required=True, help="取数导出的行记录数组 JSON 文件")
     ap.add_argument("--base-date", required=True, help="基准日 YYYY-MM-DD")
     ap.add_argument("--store", required=True, help="门店全称（用于摘要打印）")
     ap.add_argument("--output", required=True, help="输出 xlsx 路径")
     ap.add_argument("--snapshot-time", default="", help="数据集快照更新时间（可选）")
-    ap.add_argument("--pos-note", default="正铺+多经", help="铺位类型范围说明")
+    ap.add_argument("--pos-note", default="正铺", help="铺位类型口径说明(默认正铺;全量口径传 正铺+多经)")
     ap.add_argument("--mode", choices=["active", "future"], default="active",
                     help="active=在执行合同(起租日≤基准日≤到期日); "
                          "future=未执行合同(起租日>基准日)")

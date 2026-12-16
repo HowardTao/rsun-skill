@@ -21,7 +21,9 @@
 - 不含税: 不含税应收金额 = 应收金额/(1+税率)、不含税优惠后应收金额 = 优惠后应收金额/(1+税率)。
 - 账单标识: 应收编号留空；账单主键 = 虚拟 ID `XC-<合同号>-<4位序号>`（与真实账单区分）；
   费用名 = 费用类型同名（租金/物业费/营销推广费）。
-- 跳过并汇报: 支付周期或提前收款天数缺失的合同、三费项日单价全缺的合同、到期日缺失的合同。
+- 跳过并汇报: 支付周期或提前收款天数缺失的合同、三费项日单价全缺的合同、到期日缺失的合同;
+  有支付周期但滚动账期应收日均不在预测年度的合同单独计数汇报(不进跳过清单,
+  2026-12-08 同步超级应用汇报口径)。
 
 输出: 单 sheet「续签合同应收明细」纯明细临时表，31 列与合同全周期应收明细格式完全一致
 （含 12 个合同属性列：区域/楼栋/品牌/业态/主品类/楼层/计租面积/起租日/到期日/铺位类型/
@@ -98,6 +100,7 @@ def build(merged_path, forecast_year, base_date_str, store, output, snapshot_tim
     rows = []
     skipped_period = []   # 支付周期/提前收款缺失
     skipped_price = []    # 三费项日单价全缺
+    no_due_in_year = []   # 有支付周期但滚动账期应收日均不在预测年度(单独计数,不进跳过清单)
     seq_by_cid = defaultdict(int)
 
     for r in cands:
@@ -117,6 +120,7 @@ def build(merged_path, forecast_year, base_date_str, store, output, snapshot_tim
             continue
 
         s = end_old + timedelta(days=1)
+        generated = 0
         while True:
             e = s + timedelta(days=period - 1)
             recv = s - timedelta(days=advance)
@@ -124,6 +128,7 @@ def build(merged_path, forecast_year, base_date_str, store, output, snapshot_tim
                 break
             if recv >= year_start:
                 days = (e - s).days + 1
+                generated += 1
                 attrs = {col: r.get(col) for col in ATTR_COLS}
                 for ftype, price_day, net_day, tax_rate in fees:
                     seq_by_cid[cid] += 1
@@ -146,6 +151,8 @@ def build(merged_path, forecast_year, base_date_str, store, output, snapshot_tim
                                               if tax_rate is not None else None,
                     })
             s = e + timedelta(days=1)
+        if generated == 0:
+            no_due_in_year.append(cid)
 
     rows.sort(key=lambda x: (str(x.get("合同号") or ""), str(x.get("费用类型") or ""),
                              str(x.get("费用开始日") or ""), str(x.get("账单主键") or "")))
@@ -176,6 +183,9 @@ def build(merged_path, forecast_year, base_date_str, store, output, snapshot_tim
     if skipped_price:
         print(f"跳过（三费项日单价/计租面积缺失）{len(skipped_price)}份: "
               + ", ".join(skipped_price[:10]) + ("..." if len(skipped_price) > 10 else ""))
+    if no_due_in_year:
+        print(f"应收日均不在预测年度（未生成，单独计数）{len(no_due_in_year)}份: "
+              + ", ".join(no_due_in_year[:10]) + ("..." if len(no_due_in_year) > 10 else ""))
     if skipped_no_date:
         print(f"注意: {len(skipped_no_date)}份 是否续签=否 但到期日缺失的合同未参与判定")
     ft = {}

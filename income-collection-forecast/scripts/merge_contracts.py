@@ -7,7 +7,7 @@
         --base-date <基准日YYYY-MM-DD> --store <门店全称> \
         --output <输出目录>/执行+未执行合同清单_<基准日>.xlsx [--snapshot-time "..."]
 
-输入为两个 guancli ds preview -f json 输出（与 make_report.py 同源）：
+输入为两个取数导出的行记录数组 JSON（与 make_report.py 同源）：
 - --active: 在执行合同（起租日 ≤ 基准日 ≤ 到期日）
 - --future: 未执行合同（起租日 > 基准日；本脚本自动应用 起租日 < 到期日 过滤，
   剔除起租日≥到期日或日期缺失/无效的记录，与 make_report.py --mode future 口径一致）
@@ -46,7 +46,7 @@ def load_json(path, label):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     if not isinstance(data, list):
-        sys.exit(f"{label}输入 JSON 不是行记录数组，请确认是 guancli ds preview -f json 的输出: {path}")
+        sys.exit(f"{label}输入 JSON 不是行记录数组，请确认是取数导出的行记录数组: {path}")
     return data
 
 
@@ -169,8 +169,8 @@ def build(active_path, future_path, base_date_str, store, output, snapshot_time)
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--active", required=True, help="在执行合同 JSON（guancli ds preview -f json）")
-    ap.add_argument("--future", required=True, help="未执行合同 JSON（guancli ds preview -f json）")
+    ap.add_argument("--active", required=True, help="在执行合同 JSON（取数导出的行记录数组）")
+    ap.add_argument("--future", required=True, help="未执行合同 JSON（取数导出的行记录数组）")
     ap.add_argument("--base-date", required=True, help="基准日 YYYY-MM-DD")
     ap.add_argument("--store", required=True, help="门店全称（用于摘要打印）")
     ap.add_argument("--output", required=True, help="输出 xlsx 路径")

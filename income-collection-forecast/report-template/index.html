@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>收入与回款预测报告</title>
+        <link rel="stylesheet" href="./styles.css" />
+    </head>
+    <body>
+        <!-- 统一 16px outline 图标：路径沿用 src/components/Icon.tsx，描边属性由 .icon 的 CSS 继承 -->
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+            <symbol id="i-overview" viewBox="0 0 16 16">
+                <rect x="2.25" y="2.25" width="4.75" height="4.75" rx="1" />
+                <rect x="9" y="2.25" width="4.75" height="4.75" rx="1" />
+                <rect x="2.25" y="9" width="4.75" height="4.75" rx="1" />
+                <rect x="9" y="9" width="4.75" height="4.75" rx="1" />
+            </symbol>
+            <symbol id="i-contracts" viewBox="0 0 16 16">
+                <path d="M4 1.75h5l3 3v9.5H4z" />
+                <path d="M9 1.75v3h3" />
+                <path d="M6.25 8h3.5M6.25 10.5h3.5" />
+            </symbol>
+            <symbol id="i-receivables" viewBox="0 0 16 16">
+                <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" />
+                <path d="M1.75 6.5h12.5" />
+                <path d="M4.25 9.75h2.5" />
+            </symbol>
+            <symbol id="i-renewal" viewBox="0 0 16 16">
+                <path d="M3.25 8a4.75 4.75 0 0 1 8-3.45l1.5 1.45" />
+                <path d="M12.75 2.75V6H9.5" />
+                <path d="M12.75 8a4.75 4.75 0 0 1-8 3.45L3.25 10" />
+                <path d="M3.25 13.25V10H6.5" />
+            </symbol>
+            <symbol id="i-search" viewBox="0 0 16 16">
+                <circle cx="7.25" cy="7.25" r="4.5" />
+                <path d="m10.6 10.6 2.9 2.9" />
+            </symbol>
+            <symbol id="i-export" viewBox="0 0 16 16">
+                <path d="M8 1.75v8.5" />
+                <path d="M5 7.25 8 10.25l3-3" />
+                <path d="M2.75 10.75v3h10.5v-3" />
+            </symbol>
+            <symbol id="i-chevron" viewBox="0 0 16 16">
+                <path d="m4 6 4 4 4-4" />
+            </symbol>
+            <symbol id="i-info" viewBox="0 0 16 16">
+                <circle cx="8" cy="8" r="6.25" />
+                <path d="M8 7.25v3.5" />
+                <path d="M8 5.1v.15" />
+            </symbol>
+        </svg>
+
+        <a class="skip-link" href="#main">跳到主要内容</a>
+
+        <div class="app">
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="logo" aria-hidden="true">收</div>
+                    <div class="name">收入与回款预测</div>
+                </div>
+                <div class="side-group-title">分析模块</div>
+                <nav class="nav" aria-label="分析模块">
+                    <button type="button" class="nav-item" data-view="overview">
+                        <svg class="icon" aria-hidden="true"><use href="#i-overview" /></svg>
+                        <span>预测总览</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="contracts">
+                        <svg class="icon" aria-hidden="true"><use href="#i-contracts" /></svg>
+                        <span>合同清单</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="receivables">
+                        <svg class="icon" aria-hidden="true"><use href="#i-receivables" /></svg>
+                        <span>应收明细</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="renewal">
+                        <svg class="icon" aria-hidden="true"><use href="#i-renewal" /></svg>
+                        <span>续签应收</span>
+                    </button>
+                </nav>
+                <div class="side-foot">
+                    <span class="t">数据源</span>
+                    <span>租赁合同台账明细</span>
+                    <span>合同全周期应收明细</span>
+                    <span>门店信息（不含闭店）</span>
+                </div>
+            </aside>
+
+            <div class="main" id="main-shell">
+                <!-- 报告为一次已完成预测的结果快照：口径只读，不提供重新生成 -->
+                <header class="topbar">
+                    <div class="topbar-inner">
+                        <p class="scope-readonly" id="scope-readonly" aria-label="预测口径"></p>
+                    </div>
+                </header>
+
+                <main class="content" id="main">
+                    <!-- 数据视图：由 app.js 渲染 -->
+                    <section class="view" id="view-overview" hidden></section>
+                    <section class="view view-table" id="view-contracts" hidden></section>
+                    <section class="view view-table" id="view-receivables" hidden></section>
+                    <section class="view view-table" id="view-renewal" hidden></section>
+                </main>
+            </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+        <script src="./vendor/echarts.min.js"></script>
+        <script src="./vendor/write-excel-file.min.js"></script>
+        <script src="./data.js"></script>
+        <script src="./app.js"></script>
+    </body>
+</html>
